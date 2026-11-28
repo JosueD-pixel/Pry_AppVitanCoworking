@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Luis: contador 1/2 de la galería -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/negroVideo" />
+    <corners android:radius="50dp" />
+</shape>

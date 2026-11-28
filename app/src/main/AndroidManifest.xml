@@ -58,6 +58,14 @@
             android:name=".Vista.AdminUsuariosActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <!-- Luis: C02 Detalle de la sala y C03 Confirmar reserva -->
+        <activity
+            android:name=".Vista.DetalleSalaActivity"
+            android:exported="false" />
+        <activity
+            android:name=".Vista.ConfirmarReservaActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

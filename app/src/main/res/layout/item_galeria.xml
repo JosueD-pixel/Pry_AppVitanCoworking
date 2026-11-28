@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Luis: una foto de la galería (Cls_GaleriaAdaptador) -->
+<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/imgFoto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/grisImagen"
+    android:contentDescription="Foto de la sala"
+    android:scaleType="centerCrop" />

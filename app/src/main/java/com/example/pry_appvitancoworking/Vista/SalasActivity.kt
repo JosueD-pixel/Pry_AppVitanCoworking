@@ -101,10 +101,10 @@ class SalasActivity : AppCompatActivity(){
 
     //pendiente pantalla de detalle
     fun abrirDetalleSala(id_sala: Int) {
-        //val intent = Intent(this, DetalleSalaActivity::class.java)
-        //intent.putExtra("EXTRA_ID_SALA", id_sala)
-        //startActivity(intent)
-        Toast.makeText(this, "Sala $id_sala", Toast.LENGTH_SHORT).show()
+        val intent = Intent(this, DetalleSalaActivity::class.java)
+        intent.putExtra("EXTRA_ID_SALA", id_sala)
+        startActivity(intent)
+
     }
 
     //Borra la sesion guardada en el login y regresa a LoginActivity sin poder volver atras
