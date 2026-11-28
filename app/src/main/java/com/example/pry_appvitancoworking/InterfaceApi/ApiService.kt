@@ -13,6 +13,10 @@ import com.example.pry_appvitancoworking.Modelo.RegistroResponse
 import com.example.pry_appvitancoworking.Modelo.dataCancelacion
 import com.example.pry_appvitancoworking.Modelo.dataSala
 import com.example.pry_appvitancoworking.Modelo.dataTipoSala
+import com.example.pry_appvitancoworking.Modelo.DetalleSalaResponse
+import com.example.pry_appvitancoworking.Modelo.HorariosResponse
+import com.example.pry_appvitancoworking.Modelo.ReservarRequest
+import com.example.pry_appvitancoworking.Modelo.ReservarResponse
 
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -60,4 +64,17 @@ interface ApiService {
     //D02 Usuarios: id_rol = 1 administrador, 2 cliente o 3 empresa (0 trae todos)
     @GET("listar_usuarios.php")
     suspend fun listarUsuarios(@Query("id_rol") id_rol: Int): List<Cls_Usuario>
+
+    //Luis - C02 Detalle de la sala y C03 Confirmar reserva
+    //Sala con fotos, mobiliario, promoción y video
+    @GET("detalle_sala.php")
+    suspend fun obtenerDetalleSala(@Query("id_sala") id_sala: Int): DetalleSalaResponse
+
+    //Horas de 9:00 a 22:00 de un día y si están libres (fecha = 2026-11-20)
+    @GET("horarios_disponibles.php")
+    suspend fun obtenerHorariosDisponibles(@Query("id_sala") id_sala: Int, @Query("fecha") fecha: String): HorariosResponse
+
+    //Guarda la reserva (queda pendiente hasta pagar el anticipo)
+    @POST("reservar.php")
+    suspend fun reservar(@Body request: ReservarRequest): ReservarResponse
 }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+    <color name="verdeHoraFondo">#E3F4E6</color>   <!-- hora libre -->
+    <color name="verdeHoraTexto">#1E6B34</color>
+    <color name="grisHoraFondo">#ECEEF2</color>    <!-- hora ocupada -->
+    <color name="grisHoraTexto">#A0A7B8</color>
+    <color name="negroVideo">#B31F2B57</color>     <!-- botón del video -->
+</resources>
