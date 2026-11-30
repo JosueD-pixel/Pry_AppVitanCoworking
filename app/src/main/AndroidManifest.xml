@@ -34,22 +34,22 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 
-        <!-- Pantalla temporal despues del login (hasta que suban Salas y Reservas) -->
         <activity
             android:name=".Vista.MainActivity"
             android:exported="false" />
 
-        <!-- Nathan: C01 Salas -->
         <activity
             android:name=".Vista.SalasActivity"
             android:exported="false" />
 
-        <!-- Nathan: D03 Cancelaciones (administrador) -->
+        <activity
+            android:name=".Vista.MisReservasActivity"
+            android:exported="false" />
+
         <activity
             android:name=".Vista.CancelacionesActivity"
             android:exported="false" />
 
-        <!-- Christian: D01 Reservas y D02 Usuarios (administrador) -->
         <activity
             android:name=".Vista.AdminReservasActivity"
             android:exported="false"
@@ -58,7 +58,6 @@
             android:name=".Vista.AdminUsuariosActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
-        <!-- Luis: C02 Detalle de la sala y C03 Confirmar reserva -->
         <activity
             android:name=".Vista.DetalleSalaActivity"
             android:exported="false" />

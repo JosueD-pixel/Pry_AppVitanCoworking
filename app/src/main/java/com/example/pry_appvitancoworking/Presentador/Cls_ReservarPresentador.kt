@@ -35,9 +35,13 @@ class Cls_ReservarPresentador(private val vista: ConfirmarReservaActivity) {
         resumen.servicios.filter { it.id_servicio in serviciosElegidos }.sumOf { it.costo }
 
     fun confirmar(id_usuario: Int, resumen: dataResumenReserva, motivo: String) {
-        //1 Validar antes de llamar a la API (el motivo y los servicios son opcionales)
+        //1 Validar antes de llamar a la API (los servicios son opcionales)
         if (id_usuario <= 0) {
             vista.mostrarError("Inicia sesión para reservar")
+            return
+        }
+        if (motivo.isBlank()) {
+            vista.mostrarErrorMotivo("Ingrese el motivo")
             return
         }
         if (motivo.length > 255) {

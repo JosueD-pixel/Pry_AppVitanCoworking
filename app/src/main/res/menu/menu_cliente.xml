@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Barra inferior del cliente: C01 Salas y C04 Mis reservas -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/nav_salas"
+        android:icon="@drawable/ic_salas"
+        android:title="@string/menuSalas" />
+    <item
+        android:id="@+id/nav_mis_reservas"
+        android:icon="@drawable/ic_calendario"
+        android:title="@string/menuMisReservas" />
+</menu>
