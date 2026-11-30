@@ -15,7 +15,9 @@ import java.util.Date
 import java.util.Locale
 
 //C02 Detalle de la sala: carga la sala, los 5 días (o los que salen de la fecha del
-//calendario), las horas libres y el rango de horas elegido (mínimo 2 seguidas)
+//calendario), las horas libres y lo que eligió el cliente:
+//- Por hora: rango de horas (mínimo 2 seguidas)
+//- Por día: el día completo, solo si no tiene ninguna reserva
 class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
     private val modelo = Cls_ModeloDetalleSala()
     private val formatoApi = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -25,6 +27,9 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
     private var diaElegido = 0
     private var horas: List<dataHora> = emptyList()
     private var elegidas: MutableList<Int> = mutableListOf()   //horas tocadas, siempre seguidas
+
+    private var modalidad = "hora"     //"hora" o "dia"
+    private var cargandoHoras = false  //mientras responde horarios_disponibles.php
 
     fun iniciar(id_sala: Int) {
         if (id_sala <= 0) {
@@ -43,6 +48,7 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
                 if (respuesta.exito && datos != null) {
                     sala = datos
                     vista.mostrarSala(datos)
+                    vista.mostrarModalidad(modalidad == "dia")
                     //2 Los 5 días a partir de hoy; se selecciona el primero
                     dias = calcularDias(5)
                     vista.mostrarDias(dias)
@@ -57,11 +63,24 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
         }
     }
 
+    //Botones Por hora / Por día
+    fun cambiarModalidad(porDia: Boolean) {
+        val nueva = if (porDia) "dia" else "hora"
+        if (nueva == modalidad) return
+        modalidad = nueva
+        elegidas.clear()
+        vista.marcarHoras(elegidas.toList())
+        vista.mostrarModalidad(porDia)
+        actualizarResumen()
+    }
+
     fun seleccionarDia(posicion: Int) {
         val datos = sala ?: return
         if (posicion < 0 || posicion >= dias.size) return
         diaElegido = posicion
         elegidas.clear()
+        horas = emptyList()
+        cargandoHoras = true
         vista.marcarDia(posicion)
         actualizarResumen()
         CoroutineScope(Dispatchers.Main).launch {
@@ -72,7 +91,8 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
                 if (respuesta.exito) {
                     horas = respuesta.horas
                     vista.mostrarHoras(horas)
-                    if (respuesta.horas_libres == 0) vista.mostrarError(respuesta.mensaje)
+                    //por día no se avisa con Toast: lo dice la tarjeta "Día completo"
+                    if (modalidad == "hora" && respuesta.horas_libres == 0) vista.mostrarError(respuesta.mensaje)
                 } else {
                     horas = emptyList()
                     vista.mostrarHoras(horas)
@@ -80,6 +100,9 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
                 }
             } catch (e: Exception) {
                 vista.mostrarError("Revisa tu conexión a internet")
+            } finally {
+                cargandoHoras = false
+                actualizarResumen()
             }
         }
     }
@@ -88,6 +111,7 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
     //Si ya hay un rango marcado, el siguiente toque empieza uno nuevo.
     //Tocar otra vez la misma hora (cuando solo hay una) la quita.
     fun tocarHora(hora: dataHora) {
+        if (modalidad == "dia") return   //por día las horas están ocultas
         if (!hora.libre) {
             vista.mostrarError("Esa hora está ocupada")
             return
@@ -126,6 +150,18 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
 
     fun reservar() {
         val datos = sala ?: return
+        if (modalidad == "dia") {
+            if (cargandoHoras) {
+                vista.mostrarError("Espera, estamos revisando el día")
+                return
+            }
+            if (!diaLibre()) {
+                vista.mostrarError("Este día ya tiene reservas, elige otro día o reserva por hora")
+                return
+            }
+            vista.abrirConfirmar(armarResumen(datos))
+            return
+        }
         if (elegidas.isEmpty()) {
             vista.mostrarError("Toca las horas que quieres")
             return
@@ -137,37 +173,73 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
         vista.abrirConfirmar(armarResumen(datos))
     }
 
-    //Barra de abajo: "Vie 20/11 · 11:00 a 15:00 (4 h)" y el total con promoción
+    //El día se puede reservar completo solo si TODAS sus horas están libres
+    //(si es hoy y ya pasaron horas, esas salen ocupadas y tampoco se puede)
+    private fun diaLibre(): Boolean = horas.isNotEmpty() && horas.all { it.libre }
+
+    //Barra de abajo y tarjeta "Día completo"
     private fun actualizarResumen() {
         val datos = sala ?: return
-        if (elegidas.isEmpty() || dias.isEmpty()) {
+        if (dias.isEmpty()) return
+
+        if (modalidad == "dia") {
+            val resumen = armarResumen(datos)
+            val horario = "${resumen.textoInicio()} a ${resumen.textoFin()}"
+            when {
+                cargandoHoras -> {
+                    vista.mostrarDiaCompleto(false, "Revisando el día...", "")
+                    vista.mostrarResumen("Revisando el día...", "")
+                }
+                diaLibre() -> {
+                    vista.mostrarDiaCompleto(true, "$horario · día libre", dinero(resumen.total()))
+                    vista.mostrarResumen("${textoDia(resumen.fecha)} · Día completo ($horario)", dinero(resumen.total()))
+                }
+                else -> {
+                    vista.mostrarDiaCompleto(false, "Este día ya tiene reservas", "")
+                    vista.mostrarResumen("Elige un día sin reservas o reserva por hora", "")
+                }
+            }
+            return
+        }
+
+        if (elegidas.isEmpty()) {
             vista.mostrarResumen("Toca la hora de inicio y la hora final", "")
             return
         }
         val resumen = armarResumen(datos)
-        val dia = formatoApi.parse(resumen.fecha) ?: return
-        val texto = SimpleDateFormat("EEE dd/MM", Locale.forLanguageTag("es-MX")).format(dia)
-            .replaceFirstChar { it.uppercase() }.replace(".", "") +
-                " · ${resumen.textoInicio()} a ${resumen.textoFin()} (${resumen.horas()} h)"
+        var texto = "${textoDia(resumen.fecha)} · ${resumen.textoInicio()} a ${resumen.textoFin()} (${resumen.horas()} h)"
+        if (resumen.convieneDia()) texto += "\nTe conviene reservar por día (${dinero(resumen.precio_dia)})"
         vista.mostrarResumen(texto, dinero(resumen.total()))
     }
 
-    private fun armarResumen(datos: dataDetalleSala) = dataResumenReserva(
-        id_sala = datos.id_sala,
-        nombre = datos.nombre,
-        tipo = datos.tipo,
-        capacidad = datos.capacidad,
-        imagen = datos.imagenes.firstOrNull() ?: "",
-        fecha = dias[diaElegido],
-        hora_inicio = elegidas.min(),
-        hora_fin = elegidas.max() + 1,
-        precio_hora = datos.precio_hora,
-        precio_dia = datos.precio_dia,
-        descuento_pct = datos.promocion?.descuento ?: 0.0,
-        hora_apertura = datos.hora_apertura,
-        hora_cierre = datos.hora_cierre,
-        servicios = datos.servicios
-    )
+    private fun armarResumen(datos: dataDetalleSala): dataResumenReserva {
+        val porDia = modalidad == "dia"
+        return dataResumenReserva(
+            id_sala = datos.id_sala,
+            nombre = datos.nombre,
+            tipo = datos.tipo,
+            capacidad = datos.capacidad,
+            imagen = datos.imagenes.firstOrNull() ?: "",
+            modalidad = modalidad,
+            fecha = dias[diaElegido],
+            //por día se aparta todo el horario del coworking
+            hora_inicio = if (porDia) datos.hora_apertura else elegidas.minOrNull() ?: 0,
+            hora_fin = if (porDia) datos.hora_cierre else (elegidas.maxOrNull() ?: -1) + 1,
+            precio_hora = datos.precio_hora,
+            precio_dia = datos.precio_dia,
+            descuento_pct = datos.promocion?.descuento ?: 0.0,
+            hora_apertura = datos.hora_apertura,
+            hora_cierre = datos.hora_cierre,
+            servicios = datos.servicios
+        )
+    }
+
+    //"2026-11-20" -> "Vie 20/11"
+    private fun textoDia(fecha: String): String {
+        val dia = formatoApi.parse(fecha) ?: return fecha
+        return SimpleDateFormat("EEE dd/MM", Locale.forLanguageTag("es-MX")).format(dia)
+            .replaceFirstChar { it.uppercase() }.replace(".", "")
+    }
 
     private fun calcularDias(cuantos: Int, desde: Date = Date()): List<String> {
         val calendario = Calendar.getInstance()

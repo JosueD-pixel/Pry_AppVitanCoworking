@@ -237,6 +237,39 @@
                         android:textStyle="bold" />
                 </com.google.android.material.chip.ChipGroup>
 
+                <!-- Nathan: modalidad de la reserva (Por hora / Por día) -->
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/tgModalidad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    app:checkedButton="@id/btnPorHora"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPorHora"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Por hora"
+                        android:textColor="@color/modalidad_texto"
+                        app:backgroundTint="@color/modalidad_fondo"
+                        app:strokeColor="@color/azulOscuro" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnPorDia"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Por día"
+                        android:textColor="@color/modalidad_texto"
+                        app:backgroundTint="@color/modalidad_fondo"
+                        app:strokeColor="@color/azulOscuro" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+
                 <!-- Horario disponible + botón del calendario -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -267,7 +300,9 @@
                         app:strokeColor="@color/azulPrincipal" />
                 </LinearLayout>
 
+                <!-- Instrucción: cambia según la modalidad (la pone la Vista) -->
                 <TextView
+                    android:id="@+id/txtInstruccion"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Toca la hora de inicio y la hora final (mínimo 2 horas seguidas)"
@@ -293,8 +328,76 @@
                     android:layout_marginEnd="-5dp"
                     android:nestedScrollingEnabled="false" />
 
+                <!-- Nathan: día completo (solo en "Por día"; sustituye a las horas) -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardDiaCompleto"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:visibility="gone"
+                    app:cardBackgroundColor="@color/white"
+                    app:cardCornerRadius="16dp"
+                    app:cardElevation="0dp"
+                    app:strokeColor="@color/bordeCard"
+                    app:strokeWidth="1dp"
+                    tools:visibility="visible">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="16dp">
+
+                        <ImageView
+                            android:id="@+id/imgDiaCompleto"
+                            android:layout_width="28dp"
+                            android:layout_height="28dp"
+                            android:contentDescription="Día completo"
+                            android:src="@drawable/ic_calendario"
+                            app:tint="@color/azulPrincipal" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/txtDiaCompletoTitulo"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Día completo"
+                                android:textColor="@color/textoOscuro"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+
+                            <!-- "09:00 a 22:00 · día libre" o "Este día ya tiene reservas" -->
+                            <TextView
+                                android:id="@+id/txtDiaCompletoEstado"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textColor="@color/textoGris"
+                                android:textSize="14sp"
+                                tools:text="09:00 a 22:00 · día libre" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/txtDiaCompletoPrecio"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/azulPrincipal"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            tools:text="$1,600" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
                 <!-- Simbología -->
                 <LinearLayout
+                    android:id="@+id/llSimbologia"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
