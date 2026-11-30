@@ -10,6 +10,7 @@
     android:orientation="vertical"
     tools:context=".Vista.ConfirmarReservaActivity">
 
+    <!-- Barra superior: regresar, título y logo (igual que Salas) -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/tbBarra"
         android:layout_width="match_parent"
@@ -133,6 +134,7 @@
                     android:orientation="horizontal"
                     android:paddingTop="12dp"
                     android:paddingBottom="12dp">
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -140,6 +142,7 @@
                         android:text="Fecha"
                         android:textColor="@color/textoGris"
                         android:textSize="16sp" />
+
                     <TextView
                         android:id="@+id/txtFecha"
                         android:layout_width="wrap_content"
@@ -160,6 +163,7 @@
                     android:orientation="horizontal"
                     android:paddingTop="12dp"
                     android:paddingBottom="12dp">
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -167,6 +171,7 @@
                         android:text="Horario"
                         android:textColor="@color/textoGris"
                         android:textSize="16sp" />
+
                     <TextView
                         android:id="@+id/txtHorario"
                         android:layout_width="wrap_content"
@@ -187,6 +192,7 @@
                     android:orientation="horizontal"
                     android:paddingTop="12dp"
                     android:paddingBottom="12dp">
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -194,6 +200,7 @@
                         android:text="Precio"
                         android:textColor="@color/textoGris"
                         android:textSize="16sp" />
+
                     <TextView
                         android:id="@+id/txtPrecio"
                         android:layout_width="wrap_content"
@@ -215,6 +222,7 @@
                     android:orientation="horizontal"
                     android:paddingTop="12dp"
                     android:paddingBottom="12dp">
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -222,6 +230,7 @@
                         android:text="Promoción"
                         android:textColor="@color/textoGris"
                         android:textSize="16sp" />
+
                     <TextView
                         android:id="@+id/txtPromocion"
                         android:layout_width="wrap_content"
@@ -237,11 +246,49 @@
                     android:background="@color/bordeCard" />
 
                 <LinearLayout
+                    android:id="@+id/filaServicios"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Servicios extra"
+                            android:textColor="@color/textoGris"
+                            android:textSize="16sp" />
+
+                        <TextView
+                            android:id="@+id/txtServicios"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/textoOscuro"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@color/bordeCard" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
                     android:paddingTop="12dp"
                     android:paddingBottom="12dp">
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -249,6 +296,7 @@
                         android:text="Total"
                         android:textColor="@color/textoOscuro"
                         android:textSize="18sp" />
+
                     <TextView
                         android:id="@+id/txtTotal"
                         android:layout_width="wrap_content"
@@ -269,6 +317,7 @@
                     android:orientation="horizontal"
                     android:paddingTop="12dp"
                     android:paddingBottom="12dp">
+
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -276,6 +325,7 @@
                         android:text="Anticipo 50 %"
                         android:textColor="@color/textoGris"
                         android:textSize="16sp" />
+
                     <TextView
                         android:id="@+id/txtAnticipo"
                         android:layout_width="wrap_content"
@@ -284,6 +334,41 @@
                         android:textSize="16sp"
                         android:textStyle="bold" />
                 </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/bordeCard" />
+
+            </LinearLayout>
+
+            <!-- Servicios extra: las casillas se agregan desde el código -->
+            <LinearLayout
+                android:id="@+id/seccionServicios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:text="Servicios extra (opcional)"
+                    android:textColor="@color/textoOscuro"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/llServicios"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_tarjeta_luis"
+                    android:orientation="vertical"
+                    android:paddingStart="8dp"
+                    android:paddingTop="4dp"
+                    android:paddingEnd="8dp"
+                    android:paddingBottom="4dp" />
             </LinearLayout>
 
             <!-- Motivo -->

@@ -5,14 +5,15 @@ import java.io.Serializable
 
 //Luis - C03 Confirmar reserva: manda la reserva a reservar.php
 class Cls_ModeloReservar {
-    suspend fun reservar(id_usuario: Int, resumen: dataResumenReserva, motivo: String): ReservarResponse {
+    suspend fun reservar(id_usuario: Int, resumen: dataResumenReserva, motivo: String, servicios: List<Int>): ReservarResponse {
         val request = ReservarRequest(
             id_usuario = id_usuario,
             id_sala = resumen.id_sala,
             fecha = resumen.fecha,
             hora_inicio = resumen.textoInicio(),
             hora_fin = resumen.textoFin(),
-            motivo = motivo
+            motivo = motivo,
+            servicios = servicios
         )
         return RetrofitCliente.apiService.reservar(request)
     }
@@ -32,18 +33,20 @@ class Cls_ModeloReservar {
         val precio_dia: Double = 0.0,
         val descuento_pct: Double = 0.0,  //10.0 = 10 %, 0 si no hay promoción
         val hora_apertura: Int = 9,
-        val hora_cierre: Int = 22
+        val hora_cierre: Int = 22,
+        val servicios: List<DetalleSalaResponse.dataServicio> = emptyList()   //los que se pueden elegir
     ) : Serializable {
 
         fun horas(): Int = hora_fin - hora_inicio
 
-        //Si aparta de 9:00 a 22:00 se cobra el precio por día
-        fun esDiaCompleto(): Boolean = hora_inicio == hora_apertura && hora_fin == hora_cierre
+        //Si por horas sale igual o más caro que el día, se cobra el precio por día
+        fun esDiaCompleto(): Boolean = horas() * precio_hora >= precio_dia
 
         fun subtotal(): Double = if (esDiaCompleto()) precio_dia else horas() * precio_hora
         fun descuento(): Double = subtotal() * descuento_pct / 100.0
-        fun total(): Double = subtotal() - descuento()
-        fun anticipo(): Double = total() * 0.5     //anticipo del 50 %
+        //horas × precio − % de promoción + servicios (la promoción no aplica a los servicios)
+        fun total(costoServicios: Double = 0.0): Double = subtotal() - descuento() + costoServicios
+        fun anticipo(costoServicios: Double = 0.0): Double = total(costoServicios) * 0.5     //anticipo del 50 %
 
         fun textoInicio(): String = String.format("%02d:00", hora_inicio)
         fun textoFin(): String = String.format("%02d:00", hora_fin)

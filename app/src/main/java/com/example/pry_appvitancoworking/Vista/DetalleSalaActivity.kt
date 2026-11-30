@@ -1,5 +1,6 @@
 package com.example.pry_appvitancoworking.Vista
 
+import android.app.DatePickerDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -34,6 +35,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Locale
 
 //C02 Detalle de la sala y horario disponible (Luis)
@@ -58,6 +60,7 @@ class DetalleSalaActivity : AppCompatActivity() {
     private lateinit var txtResumen: TextView
     private lateinit var txtTotal: TextView
     private lateinit var btnReservar: MaterialButton
+    private lateinit var btnCalendario: MaterialButton
 
     private var totalFotos = 0
 
@@ -71,6 +74,7 @@ class DetalleSalaActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_detalle_sala)
+        //Encabezado azul hasta arriba (detras de la hora y bateria), igual que Salas
         val tbBarra: View = findViewById(R.id.tbBarra)
         val paddingSuperior = tbBarra.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -79,6 +83,7 @@ class DetalleSalaActivity : AppCompatActivity() {
             tbBarra.updatePadding(top = paddingSuperior + systemBars.top)
             insets
         }
+        //Hora y bateria en blanco para que se vean sobre el azul
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
 
         //enlazar componentes XML
@@ -97,8 +102,10 @@ class DetalleSalaActivity : AppCompatActivity() {
         txtResumen = findViewById(R.id.txtResumen)
         txtTotal = findViewById(R.id.txtTotal)
         btnReservar = findViewById(R.id.btnReservar)
+        btnCalendario = findViewById(R.id.btnCalendario)
         findViewById<ImageButton>(R.id.btnRegresar).setOnClickListener { finish() }
 
+        //inicializar presentador
         presentador = Cls_DetalleSalaPresentador(this)
 
         //galería de lado, una foto a la vez, con el contador 1/2
@@ -122,8 +129,21 @@ class DetalleSalaActivity : AppCompatActivity() {
         rvHoras.adapter = adaptadorHoras
 
         btnReservar.setOnClickListener { presentador.reservar() }
+        btnCalendario.setOnClickListener { abrirCalendario() }
 
         presentador.iniciar(intent.getIntExtra("EXTRA_ID_SALA", 0))
+    }
+
+    //Calendario para escoger otra fecha (desde hoy hasta 3 meses)
+    private fun abrirCalendario() {
+        val hoy = Calendar.getInstance()
+        val dialogo = DatePickerDialog(this, { _, anio, mes, dia ->
+            val fecha = String.format(Locale.US, "%04d-%02d-%02d", anio, mes + 1, dia)
+            presentador.elegirFecha(fecha)
+        }, hoy.get(Calendar.YEAR), hoy.get(Calendar.MONTH), hoy.get(Calendar.DAY_OF_MONTH))
+        dialogo.datePicker.minDate = hoy.timeInMillis
+        dialogo.datePicker.maxDate = hoy.timeInMillis + 90L * 24 * 60 * 60 * 1000
+        dialogo.show()
     }
 
     fun mostrarCargando(cargando: Boolean) {
@@ -169,7 +189,7 @@ class DetalleSalaActivity : AppCompatActivity() {
             }
         }
 
-        //mobiliario como chips con palomita
+        //mobiliario como chips con palomita (el TextView "Mobiliario:" se queda)
         cgMobiliario.removeViews(1, cgMobiliario.childCount - 1)
         for (mueble in sala.mobiliario) {
             val chip = Chip(this)
@@ -184,7 +204,7 @@ class DetalleSalaActivity : AppCompatActivity() {
         }
     }
 
-    //Los 5 días: "Vie 20", "Sáb 21"...
+    //Los 5 días: "Vie 20", "Sáb 21"... (fechas en formato 2026-11-20)
     fun mostrarDias(dias: List<String>) {
         llDias.removeAllViews()
         val entrada = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -220,6 +240,7 @@ class DetalleSalaActivity : AppCompatActivity() {
         adaptadorHoras.actualizarLista(horas)
     }
 
+    //al tocar una hora, la Vista le avisa al presentador
     fun tocarHora(hora: dataHora) {
         presentador.tocarHora(hora)
     }
