@@ -10,6 +10,7 @@
     android:orientation="vertical"
     tools:context=".Vista.DetalleSalaActivity">
 
+    <!-- Barra superior: regresar, título y logo (igual que Salas) -->
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/tbBarra"
         android:layout_width="match_parent"
@@ -236,20 +237,40 @@
                         android:textStyle="bold" />
                 </com.google.android.material.chip.ChipGroup>
 
-                <TextView
-                    android:layout_width="wrap_content"
+                <!-- Horario disponible + botón del calendario -->
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:letterSpacing="0.25"
-                    android:text="HORARIO DISPONIBLE"
-                    android:textColor="@color/azulPrincipal"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:letterSpacing="0.25"
+                        android:text="HORARIO DISPONIBLE"
+                        android:textColor="@color/azulPrincipal"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnCalendario"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Elegir fecha"
+                        android:textColor="@color/azulPrincipal"
+                        app:icon="@drawable/ic_calendario"
+                        app:iconTint="@color/azulPrincipal"
+                        app:strokeColor="@color/azulPrincipal" />
+                </LinearLayout>
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Toca las horas libres que quieres (mínimo 2 horas seguidas)"
+                    android:text="Toca la hora de inicio y la hora final (mínimo 2 horas seguidas)"
                     android:textColor="@color/textoGris"
                     android:textSize="13sp" />
 
@@ -345,7 +366,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Toca las horas libres que quieres"
+                android:text="Toca la hora de inicio y la hora final"
                 android:textColor="@color/textoOscuro"
                 android:textSize="14sp" />
 
