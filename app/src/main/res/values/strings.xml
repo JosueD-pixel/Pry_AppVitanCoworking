@@ -36,4 +36,16 @@
     <string name="menuReservas">Reservas</string>
     <string name="menuUsuarios">Usuarios</string>
     <string name="menuCancelaciones">Cancelaciones</string>
+
+    <!-- Nathan: C04 Mis reservas (cliente) y barra inferior del cliente (menu_cliente) -->
+    <string name="menuSalas">Salas</string>
+    <string name="menuMisReservas">Mis reservas</string>
+    <string name="txtMisReservas">Mis reservas</string>
+    <string name="txtSubMisReservas">Aquí puedes ver el estado de tus reservas</string>
+    <string name="txtSinMisReservas">Aún no tienes reservas</string>
+    <string name="chipTodas">Todas</string>
+    <string name="chipPendientes">Pendientes</string>
+    <string name="chipConfirmadas">Confirmadas</string>
+    <string name="chipCanceladas">Canceladas</string>
+    <string name="chipFinalizadas">Finalizadas</string>
 </resources>

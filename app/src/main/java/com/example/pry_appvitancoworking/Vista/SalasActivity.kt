@@ -21,6 +21,8 @@ import com.example.pry_appvitancoworking.Modelo.dataTipoSala
 import com.example.pry_appvitancoworking.Presentador.clsSalasPresentador
 import com.example.pry_appvitancoworking.R
 import android.content.Intent
+import com.google.android.material.bottomnavigation.BottomNavigationView
+
 
 class SalasActivity : AppCompatActivity(){
     private lateinit var presentador: clsSalasPresentador
@@ -34,12 +36,12 @@ class SalasActivity : AppCompatActivity(){
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_salas)
-        //Encabezado azul hasta arriba (detras de la hora y bateria), igual que Christian
+        //Encabezado azul hasta arriba
         val tbBarra: View = findViewById(R.id.tbBarra)
         val paddingSuperior = tbBarra.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
+            v.setPadding(systemBars.left, 0, systemBars.right,0)
             tbBarra.updatePadding(top = paddingSuperior + systemBars.top)
             insets
         }
@@ -69,6 +71,7 @@ class SalasActivity : AppCompatActivity(){
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
+        configurarBarraInferior()
         presentador.iniciar()
     }
 
@@ -114,5 +117,23 @@ class SalasActivity : AppCompatActivity(){
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         startActivity(intent)
         finish()
+    }
+    //Barra inferior del cliente: Salas (aqui) y Mis reservas
+    private fun configurarBarraInferior() {
+        val barra: BottomNavigationView = findViewById(R.id.barraInferior)
+        barra.selectedItemId = R.id.nav_salas
+        barra.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_salas -> true
+                R.id.nav_mis_reservas -> {
+                    val intent = Intent(this, MisReservasActivity::class.java)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                    startActivity(intent)
+                    finish()
+                    true
+                }
+                else -> false
+            }
+        }
     }
 }

@@ -44,6 +44,9 @@ interface ApiService {
     @GET("listar_usuarios.php")
     suspend fun listarUsuarios(@Query("id_rol") id_rol: Int): List<Cls_Usuario>
 
+    @GET("mis_reservas.php")
+    suspend fun obtenerMisReservas(@Query("id_usuario") id_usuario: Int): List<Cls_Reserva>
+
     //Luis - C02 Detalle de la sala y C03 Confirmar reserva
     //Sala con fotos, mobiliario, promoción y video
     @GET("detalle_sala.php")
