@@ -181,6 +181,7 @@ class RegistroActivity : AppCompatActivity() {
         when (campo) {
             "nombre" -> tilNombre.error = mensaje
             "ap" -> tilAp.error = mensaje
+            "am" -> tilAm.error = mensaje
             "correo" -> tilCorreo.error = mensaje
             "telefono" -> tilTelefono.error = mensaje
             "calle" -> tilCalle.error = mensaje
@@ -195,6 +196,7 @@ class RegistroActivity : AppCompatActivity() {
     private fun limpiarErrores() {
         tilNombre.error = null
         tilAp.error = null
+        tilAm.error = null
         tilCorreo.error = null
         tilTelefono.error = null
         tilCalle.error = null

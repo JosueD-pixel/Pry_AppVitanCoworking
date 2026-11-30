@@ -18,6 +18,11 @@ class Cls_RegistroPresentador(private val vista: RegistroActivity) {
         vista.activarApellidos(!esEmpresa)
     }
 
+    //Solo letras (con acentos y ñ), espacios y puntos: "Huejutla de Reyes"
+    private val soloLetras = Regex("""^[\p{L} .]+$""")
+    //Al menos una letra; acepta números: "Colonia 20 de Noviembre"
+    private val conLetras = Regex(""".*\p{L}.*""")
+
     fun crearCuenta(esEmpresa: Boolean, nombre: String, ap: String, am: String, correo: String,
                     telefono: String, calle: String, colonia: String, cp: String, ciudad: String,
                     contrasena: String, pregunta: String, respuesta: String) {
@@ -28,8 +33,22 @@ class Cls_RegistroPresentador(private val vista: RegistroActivity) {
             vista.mostrarErrorCampo("nombre", "Escribe el nombre")
             return
         }
+        //La empresa puede llevar números ("Coworking 360"), la persona no
+        if (!esEmpresa && !nombre.matches(soloLetras)) {
+            vista.mostrarErrorCampo("nombre", "El nombre solo puede llevar letras")
+            return
+        }
         if (!esEmpresa && ap.isEmpty()) {
             vista.mostrarErrorCampo("ap", "Escribe el apellido paterno")
+            return
+        }
+        if (!esEmpresa && !ap.matches(soloLetras)) {
+            vista.mostrarErrorCampo("ap", "El apellido solo puede llevar letras")
+            return
+        }
+        //El materno es opcional: solo se revisa si escribió algo
+        if (!esEmpresa && am.isNotEmpty() && !am.matches(soloLetras)) {
+            vista.mostrarErrorCampo("am", "El apellido solo puede llevar letras")
             return
         }
         if (!Patterns.EMAIL_ADDRESS.matcher(correo).matches()) {
@@ -40,6 +59,7 @@ class Cls_RegistroPresentador(private val vista: RegistroActivity) {
             vista.mostrarErrorCampo("telefono", "El teléfono debe tener 10 dígitos")
             return
         }
+
         //domicilio: calle, colonia, codigo postal (5 numeros) y ciudad
         if (calle.isEmpty()) {
             vista.mostrarErrorCampo("calle", "Escribe la calle y número")
@@ -49,12 +69,20 @@ class Cls_RegistroPresentador(private val vista: RegistroActivity) {
             vista.mostrarErrorCampo("colonia", "Escribe la colonia")
             return
         }
+        if (!colonia.matches(conLetras)) {
+            vista.mostrarErrorCampo("colonia", "La colonia debe llevar letras")
+            return
+        }
         if (cp.length != 5) {
             vista.mostrarErrorCampo("cp", "El código postal debe tener 5 dígitos")
             return
         }
         if (ciudad.isEmpty()) {
             vista.mostrarErrorCampo("ciudad", "Escribe la ciudad")
+            return
+        }
+        if (!ciudad.matches(soloLetras)) {
+            vista.mostrarErrorCampo("ciudad", "La ciudad solo puede llevar letras")
             return
         }
         if (contrasena.length < 8) {

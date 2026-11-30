@@ -37,6 +37,8 @@ import com.google.android.material.progressindicator.CircularProgressIndicator
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.card.MaterialCardView
 
 //C02 Detalle de la sala y horario disponible (Luis)
 //Se abre desde SalasActivity con el extra "EXTRA_ID_SALA"
@@ -61,6 +63,13 @@ class DetalleSalaActivity : AppCompatActivity() {
     private lateinit var txtTotal: TextView
     private lateinit var btnReservar: MaterialButton
     private lateinit var btnCalendario: MaterialButton
+
+    private lateinit var tgModalidad: MaterialButtonToggleGroup
+    private lateinit var txtInstruccion: TextView
+    private lateinit var llSimbologia: LinearLayout
+    private lateinit var cardDiaCompleto: MaterialCardView
+    private lateinit var txtDiaCompletoEstado: TextView
+    private lateinit var txtDiaCompletoPrecio: TextView
 
     private var totalFotos = 0
 
@@ -104,6 +113,12 @@ class DetalleSalaActivity : AppCompatActivity() {
         btnReservar = findViewById(R.id.btnReservar)
         btnCalendario = findViewById(R.id.btnCalendario)
         findViewById<ImageButton>(R.id.btnRegresar).setOnClickListener { finish() }
+        tgModalidad = findViewById(R.id.tgModalidad)
+        txtInstruccion = findViewById(R.id.txtInstruccion)
+        llSimbologia = findViewById(R.id.llSimbologia)
+        cardDiaCompleto = findViewById(R.id.cardDiaCompleto)
+        txtDiaCompletoEstado = findViewById(R.id.txtDiaCompletoEstado)
+        txtDiaCompletoPrecio = findViewById(R.id.txtDiaCompletoPrecio)
 
         //inicializar presentador
         presentador = Cls_DetalleSalaPresentador(this)
@@ -129,6 +144,9 @@ class DetalleSalaActivity : AppCompatActivity() {
         rvHoras.adapter = adaptadorHoras
 
         btnReservar.setOnClickListener { presentador.reservar() }
+        tgModalidad.addOnButtonCheckedListener { _, idBoton, elegido ->
+            if (elegido) presentador.cambiarModalidad(idBoton == R.id.btnPorDia)
+        }
         btnCalendario.setOnClickListener { abrirCalendario() }
 
         presentador.iniciar(intent.getIntExtra("EXTRA_ID_SALA", 0))
@@ -264,5 +282,26 @@ class DetalleSalaActivity : AppCompatActivity() {
         abrirConfirmarLauncher.launch(intent)
     }
 
+    //Por día: oculta las horas y muestra la tarjeta "Día completo"
+    fun mostrarModalidad(porDia: Boolean) {
+        rvHoras.visibility = if (porDia) View.GONE else View.VISIBLE
+        llSimbologia.visibility = if (porDia) View.GONE else View.VISIBLE
+        cardDiaCompleto.visibility = if (porDia) View.VISIBLE else View.GONE
+        txtInstruccion.text = if (porDia)
+            "Elige un día sin reservas para apartar la sala todo el día"
+        else
+            "Toca la hora de inicio y la hora final (mínimo 2 horas seguidas)"
+        //al volver a Por hora el botón queda activo otra vez
+        if (!porDia) btnReservar.isEnabled = true
+    }
+
+    //Tarjeta "Día completo": "09:00 a 22:00 · día libre  $1,600" o "Este día ya tiene reservas"
+    fun mostrarDiaCompleto(libre: Boolean, estado: String, precio: String) {
+        txtDiaCompletoEstado.text = estado
+        txtDiaCompletoEstado.setTextColor(ContextCompat.getColor(this,
+            if (libre) R.color.textoGris else R.color.admin_cancelada_texto))
+        txtDiaCompletoPrecio.text = precio
+        btnReservar.isEnabled = libre
+    }
     private fun dinero(valor: Double): String = "$" + String.format(Locale.US, "%,.0f", valor)
 }
