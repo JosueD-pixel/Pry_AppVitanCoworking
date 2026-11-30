@@ -15,6 +15,7 @@ data class ReservarResponse(
     @SerialName("subtotal") val subtotal: Double = 0.0,
     @SerialName("descuento_pct") val descuento_pct: Double = 0.0,
     @SerialName("descuento") val descuento: Double = 0.0,
+    @SerialName("servicios") val servicios: Double = 0.0,        //costo de los servicios extra
     @SerialName("total") val total: Double = 0.0,
     @SerialName("anticipo") val anticipo: Double = 0.0
 )

@@ -6,6 +6,7 @@ import android.text.Html
 import android.view.View
 import android.widget.ImageButton
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -18,31 +19,35 @@ import androidx.core.view.updatePadding
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.CenterCrop
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
+import com.example.pry_appvitancoworking.Modelo.DetalleSalaResponse.dataServicio
 import com.example.pry_appvitancoworking.Modelo.ReservarResponse
 import com.example.pry_appvitancoworking.Modelo.Cls_ModeloReservar.dataResumenReserva
 import com.example.pry_appvitancoworking.Presentador.Cls_ReservarPresentador
 import com.example.pry_appvitancoworking.R
 import com.example.pry_appvitancoworking.Redes.RetrofitCliente
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-//C03 Confirmar reserva (Luis): resumen, motivo y botón Confirmar
+//C03 Confirmar reserva (Luis): resumen, servicios extra, motivo y botón Confirmar
 class ConfirmarReservaActivity : AppCompatActivity() {
     private lateinit var presentador: Cls_ReservarPresentador
     private lateinit var progreso: CircularProgressIndicator
     private lateinit var tilMotivo: TextInputLayout
     private lateinit var txtMotivo: TextInputEditText
     private lateinit var btnConfirmar: MaterialButton
+    private lateinit var llServicios: LinearLayout
     private lateinit var resumen: dataResumenReserva
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_confirmar_reserva)
+        //Encabezado azul hasta arriba; abajo deja espacio a los botones o al teclado
         val tbBarra: View = findViewById(R.id.tbBarra)
         val paddingSuperior = tbBarra.paddingTop
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -59,6 +64,7 @@ class ConfirmarReservaActivity : AppCompatActivity() {
         tilMotivo = findViewById(R.id.tilMotivo)
         txtMotivo = findViewById(R.id.txtMotivo)
         btnConfirmar = findViewById(R.id.btnConfirmar)
+        llServicios = findViewById(R.id.llServicios)
         findViewById<TextView>(R.id.txtTitulo).text = "Confirmar reserva"
         findViewById<ImageButton>(R.id.btnRegresar).setOnClickListener { finish() }
 
@@ -71,7 +77,9 @@ class ConfirmarReservaActivity : AppCompatActivity() {
         resumen = recibido
         mostrarResumen()
 
+        //inicializar presentador (pinta los servicios y los totales)
         presentador = Cls_ReservarPresentador(this)
+        presentador.iniciar(resumen)
         btnConfirmar.setOnClickListener {
             tilMotivo.error = null
             presentador.confirmar(idUsuarioSesion(), resumen, txtMotivo.text.toString())
@@ -120,11 +128,38 @@ class ConfirmarReservaActivity : AppCompatActivity() {
         } else {
             filaPromocion.visibility = View.GONE
         }
-        findViewById<TextView>(R.id.txtTotal).text = dinero(r.total())
-        findViewById<TextView>(R.id.txtAnticipo).text = dinero(r.anticipo())
+    }
+
+    //Una casilla por servicio: "Proyector  +$150"
+    fun mostrarServicios(servicios: List<dataServicio>) {
+        llServicios.removeAllViews()
+        findViewById<View>(R.id.seccionServicios).visibility =
+            if (servicios.isEmpty()) View.GONE else View.VISIBLE
+        for (servicio in servicios) {
+            val casilla = MaterialCheckBox(this)
+            casilla.text = "${servicio.nombre}  +${dinero(servicio.costo)}"
+            casilla.setTextColor(getColor(R.color.textoOscuro))
+            casilla.setOnCheckedChangeListener { _, marcado ->
+                presentador.tocarServicio(resumen, servicio.id_servicio, marcado)
+            }
+            llServicios.addView(casilla)
+        }
+    }
+
+    //Se llama al abrir y cada vez que marca o desmarca un servicio
+    fun mostrarTotales(costoServicios: Double, total: Double, anticipo: Double) {
+        val filaServicios: View = findViewById(R.id.filaServicios)
+        if (costoServicios > 0) {
+            filaServicios.visibility = View.VISIBLE
+            findViewById<TextView>(R.id.txtServicios).text = "+${dinero(costoServicios)}"
+        } else {
+            filaServicios.visibility = View.GONE
+        }
+        findViewById<TextView>(R.id.txtTotal).text = dinero(total)
+        findViewById<TextView>(R.id.txtAnticipo).text = dinero(anticipo)
 
         val aviso = "Tu reserva queda <b>Pendiente</b> hasta que pagues el anticipo de " +
-                "${dinero(r.anticipo())} en recepción. El administrador la confirma."
+                "${dinero(anticipo)} en recepción. El administrador la confirma."
         findViewById<TextView>(R.id.txtAviso).text = Html.fromHtml(aviso, Html.FROM_HTML_MODE_LEGACY)
     }
 

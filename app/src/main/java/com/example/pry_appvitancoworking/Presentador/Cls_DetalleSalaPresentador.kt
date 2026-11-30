@@ -11,10 +11,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 
-//C02 Detalle de la sala: carga la sala, los 5 días, las horas libres de cada día
-//y lleva la cuenta de las horas que el cliente va tocando (mínimo 2 seguidas)
+//C02 Detalle de la sala: carga la sala, los 5 días (o los que salen de la fecha del
+//calendario), las horas libres y el rango de horas elegido (mínimo 2 seguidas)
 class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
     private val modelo = Cls_ModeloDetalleSala()
     private val formatoApi = SimpleDateFormat("yyyy-MM-dd", Locale.US)
@@ -83,28 +84,44 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
         }
     }
 
-    //Toca una hora libre: se agrega si va pegada a las que ya eligió; si toca la
-    //primera o la última se quita; si toca una lejos empieza de nuevo desde esa
+    //Primer toque = hora de inicio. Segundo toque = hora final: se marcan todas las de en medio.
+    //Si ya hay un rango marcado, el siguiente toque empieza uno nuevo.
+    //Tocar otra vez la misma hora (cuando solo hay una) la quita.
     fun tocarHora(hora: dataHora) {
         if (!hora.libre) {
             vista.mostrarError("Esa hora está ocupada")
             return
         }
         val h = hora.hora
-        if (elegidas.isEmpty()) {
-            elegidas.add(h)
-        } else {
-            val primera = elegidas.min()
-            val ultima = elegidas.max()
-            when {
-                h == primera || h == ultima -> elegidas.remove(h)
-                h == ultima + 1 || h == primera - 1 -> elegidas.add(h)
-                else -> elegidas = mutableListOf(h)
+        if (elegidas.size == 1) {
+            val inicio = elegidas[0]
+            if (h == inicio) {
+                elegidas.clear()
+            } else {
+                val desde = minOf(inicio, h)
+                val hasta = maxOf(inicio, h)
+                //todas las horas de en medio deben estar libres
+                val hayOcupadas = (desde..hasta).any { x -> horas.none { it.hora == x && it.libre } }
+                if (hayOcupadas) {
+                    vista.mostrarError("Hay horas ocupadas en medio, elige otro rango")
+                    return
+                }
+                elegidas = (desde..hasta).toMutableList()
             }
+        } else {
+            //no había nada o ya había un rango: empieza de nuevo
+            elegidas = mutableListOf(h)
         }
-        elegidas.sort()
         vista.marcarHoras(elegidas.toList())
         actualizarResumen()
+    }
+
+    //Botón del calendario: los 5 días empiezan en la fecha elegida (2026-12-15)
+    fun elegirFecha(fecha: String) {
+        val dia = formatoApi.parse(fecha) ?: return
+        dias = calcularDias(5, dia)
+        vista.mostrarDias(dias)
+        seleccionarDia(0)
     }
 
     fun reservar() {
@@ -124,7 +141,7 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
     private fun actualizarResumen() {
         val datos = sala ?: return
         if (elegidas.isEmpty() || dias.isEmpty()) {
-            vista.mostrarResumen("Toca las horas libres que quieres", "")
+            vista.mostrarResumen("Toca la hora de inicio y la hora final", "")
             return
         }
         val resumen = armarResumen(datos)
@@ -148,11 +165,13 @@ class Cls_DetalleSalaPresentador(private val vista: DetalleSalaActivity) {
         precio_dia = datos.precio_dia,
         descuento_pct = datos.promocion?.descuento ?: 0.0,
         hora_apertura = datos.hora_apertura,
-        hora_cierre = datos.hora_cierre
+        hora_cierre = datos.hora_cierre,
+        servicios = datos.servicios
     )
 
-    private fun calcularDias(cuantos: Int): List<String> {
+    private fun calcularDias(cuantos: Int, desde: Date = Date()): List<String> {
         val calendario = Calendar.getInstance()
+        calendario.time = desde
         val lista = mutableListOf<String>()
         repeat(cuantos) {
             lista.add(formatoApi.format(calendario.time))

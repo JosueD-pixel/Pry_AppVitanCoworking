@@ -11,5 +11,6 @@ data class ReservarRequest(
     @SerialName("fecha") val fecha: String = "",              //2026-11-20 (día que usa la sala)
     @SerialName("hora_inicio") val hora_inicio: String = "",  //"11:00"
     @SerialName("hora_fin") val hora_fin: String = "",        //"15:00"
-    @SerialName("motivo") val motivo: String = ""
+    @SerialName("motivo") val motivo: String = "",
+    @SerialName("servicios") val servicios: List<Int> = emptyList()   //id_servicio elegidos
 )
