@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Color de fondo del icono de la app (azul profundo del logo VITAN) -->
+<resources>
+    <color name="icono_fondo_vitan">#102B58</color>
+</resources>
