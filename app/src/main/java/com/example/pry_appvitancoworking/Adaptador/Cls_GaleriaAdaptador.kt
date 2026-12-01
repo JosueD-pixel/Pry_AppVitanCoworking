@@ -26,7 +26,7 @@ class Cls_GaleriaAdaptador(
     override fun onBindViewHolder(holder: FotoViewHolder, position: Int) {
         //La BD guarda la ruta relativa: img/salas/...
         Glide.with(holder.itemView.context)
-            .load(RetrofitCliente.BASE_URL + listaFotos[position])
+            .load(RetrofitCliente.urlImagen(listaFotos[position]))
             .placeholder(R.color.grisImagen)
             .error(R.color.grisImagen)
             .centerCrop()
