@@ -103,7 +103,7 @@ class ConfirmarReservaActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.txtNombreSala).text = r.nombre
         findViewById<TextView>(R.id.txtTipoCapacidad).text = "${r.tipo} · hasta ${r.capacidad} personas"
         Glide.with(this)
-            .load(RetrofitCliente.BASE_URL + r.imagen)
+            .load(RetrofitCliente.urlImagen(r.imagen))
             .placeholder(R.color.grisImagen)
             .error(R.color.grisImagen)
             .transform(CenterCrop(), RoundedCorners(20))
